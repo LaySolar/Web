@@ -597,7 +597,7 @@ function buildHtml(){
   var blk='\u003cscript type="text/plain" id="selfsrc">'+encSrc(tpl)+'\u003c\\/script>';
   return tpl.replace(MK_M,function(){return media;}).replace(MK_P,function(){return pd;}).replace(MK_S,function(){return blk;});
 }
-var me=null,canPub=false,dirty=false,editId=null,delPending=null,delU=null,pwEditFor=null,uid=0,cimgs=[];
+var me=null,canPub=false,claudeAdmin=false,dirty=false,editId=null,delPending=null,delU=null,pwEditFor=null,uid=0,cimgs=[];
 function $(i){return document.getElementById(i);}
 function el(t,c,tx){var e=document.createElement(t);if(c)e.className=c;if(tx!==undefined)e.textContent=tx;return e;}
 function okImg(u){return typeof u==='string'&&u.indexOf('data:image/')===0;}
@@ -823,8 +823,8 @@ function lgSet(m){
   lgMode=m;
   var first=m==='first',out=m==='out',none=m==='none';
   $('lgt').textContent=out?'Sesión iniciada':(first?'Crear el primer usuario':'Login');
-  $('lgp').textContent=out?('Conectado como '+me+'.'):(first?'Aún no hay usuarios. Crea el primero para administrar la tienda. Se guardará de inmediato.':(none?'Aún no hay usuarios. El dueño debe crearlos desde su cuenta de claude.ai.':''));
-  $('lgul').hidden=out||none;$('lgpl').hidden=out||none;$('lgp2l').hidden=!first;$('lggo').hidden=none;
+  $('lgp').textContent=out?(claudeAdmin?'Editando con tu cuenta de Claude. Los cambios se guardan con “Publicar cambios”.':('Conectado como '+me+'.')):(first?'Aún no hay usuarios. Crea el primero para administrar la tienda. Se guardará de inmediato.':(none?'Aún no hay usuarios. El dueño debe crearlos desde su cuenta de claude.ai.':''));
+  $('lgul').hidden=out||none;$('lgpl').hidden=out||none;$('lgp2l').hidden=!first;$('lggo').hidden=none||(out&&claudeAdmin);
   $('lggo').textContent=out?'Cerrar sesión':(first?'Crear usuario':'Entrar');
   $('lgmsg').textContent='';
 }
@@ -865,7 +865,7 @@ refreshAuth();
   try{
     if(!window.claude||!claude.use)return;
     var u=await claude.use('user');var ok=u?await u.canEdit():false;if(!ok)return;
-    var a=await claude.use('artifact');if(a)canPub=true;
+    var a=await claude.use('artifact');if(a){canPub=true;claudeAdmin=true;me='Cuenta Claude';try{var dr=sessionStorage.getItem('pdraft');if(dr){var o=JSON.parse(dr);PD=o.p||PD;U=o.u||U;dirty=true;$('ppub').disabled=false;}}catch(e){}refreshAuth();msg(dirty?'Recuperé tus cambios sin publicar.':'Editando con tu cuenta de Claude. No necesitas usuario ni contraseña.');}
   }catch(e){}
 })();
 \u003c/script>
@@ -898,7 +898,7 @@ function buildHtml(){
   var blk='<script type="text/plain" id="selfsrc">'+encSrc(tpl)+'<\/script>';
   return tpl.replace(MK_M,function(){return media;}).replace(MK_P,function(){return pd;}).replace(MK_S,function(){return blk;});
 }
-var me=null,canPub=false,dirty=false,editId=null,delPending=null,delU=null,pwEditFor=null,uid=0,cimgs=[];
+var me=null,canPub=false,claudeAdmin=false,dirty=false,editId=null,delPending=null,delU=null,pwEditFor=null,uid=0,cimgs=[];
 function $(i){return document.getElementById(i);}
 function el(t,c,tx){var e=document.createElement(t);if(c)e.className=c;if(tx!==undefined)e.textContent=tx;return e;}
 function okImg(u){return typeof u==='string'&&u.indexOf('data:image/')===0;}
@@ -1124,8 +1124,8 @@ function lgSet(m){
   lgMode=m;
   var first=m==='first',out=m==='out',none=m==='none';
   $('lgt').textContent=out?'Sesión iniciada':(first?'Crear el primer usuario':'Login');
-  $('lgp').textContent=out?('Conectado como '+me+'.'):(first?'Aún no hay usuarios. Crea el primero para administrar la tienda. Se guardará de inmediato.':(none?'Aún no hay usuarios. El dueño debe crearlos desde su cuenta de claude.ai.':''));
-  $('lgul').hidden=out||none;$('lgpl').hidden=out||none;$('lgp2l').hidden=!first;$('lggo').hidden=none;
+  $('lgp').textContent=out?(claudeAdmin?'Editando con tu cuenta de Claude. Los cambios se guardan con “Publicar cambios”.':('Conectado como '+me+'.')):(first?'Aún no hay usuarios. Crea el primero para administrar la tienda. Se guardará de inmediato.':(none?'Aún no hay usuarios. El dueño debe crearlos desde su cuenta de claude.ai.':''));
+  $('lgul').hidden=out||none;$('lgpl').hidden=out||none;$('lgp2l').hidden=!first;$('lggo').hidden=none||(out&&claudeAdmin);
   $('lggo').textContent=out?'Cerrar sesión':(first?'Crear usuario':'Entrar');
   $('lgmsg').textContent='';
 }
@@ -1166,7 +1166,7 @@ refreshAuth();
   try{
     if(!window.claude||!claude.use)return;
     var u=await claude.use('user');var ok=u?await u.canEdit():false;if(!ok)return;
-    var a=await claude.use('artifact');if(a)canPub=true;
+    var a=await claude.use('artifact');if(a){canPub=true;claudeAdmin=true;me='Cuenta Claude';try{var dr=sessionStorage.getItem('pdraft');if(dr){var o=JSON.parse(dr);PD=o.p||PD;U=o.u||U;dirty=true;$('ppub').disabled=false;}}catch(e){}refreshAuth();msg(dirty?'Recuperé tus cambios sin publicar.':'Editando con tu cuenta de Claude. No necesitas usuario ni contraseña.');}
   }catch(e){}
 })();
 </script>
